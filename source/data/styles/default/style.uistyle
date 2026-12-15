@@ -360,61 +360,62 @@
 {
 	"Background":
 	{
-		"Bitmap": "styles/default/textures/background.png"
+		"Bitmap": "styles/default/textures/background.png",
+		"Type": "stretch"
 	},
 	"Highlight":
 	{
 		"Bitmap": "styles/default/textures/highlight.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"Shadow":
 	{
 		"Bitmap": "styles/default/textures/shadow.png",
+		"BitmapBorder": int "16",
 		"Type": "frame",
-		"Offset": vec2 "10, 10",
-		"Margin": int "16"
+		"Offset": vec2 "10, 10"
 	},
 	"Selection.Active":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
+		"BitmapBorder": int "4",
 		"Type": "slice",
-		"Color": vec4 "63, 127, 255, 127",
-		"Margin": int "4"
+		"Color": vec4 "63, 127, 255, 127"
 	},
 	"Selection.Inactive":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
+		"BitmapBorder": int "4",
 		"Type": "slice",
-		"Color": vec4 "63, 127, 255, 76",
-		"Margin": int "4"
+		"Color": vec4 "63, 127, 255, 76"
 	},
 
 	// Button
 	"Button.Up":
 	{
 		"Bitmap": "styles/default/textures/button_up.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"Button.Down":
 	{
 		"Bitmap": "styles/default/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"Button.Disabled":
 	{
 		"Bitmap": "styles/default/textures/button_up.png",
+		"BitmapBorder": int "4",
 		"Type": "slice",
-		"Margin": int "4",
 		"Color": vec4 "128, 128, 128, 255"
 	},
 	"Button.Hint":
 	{
 		"Bitmap": "styles/default/textures/button_hint.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 
 	// Dividers
@@ -450,41 +451,41 @@
 	"Menu.Separator":
 	{
 		"Bitmap": "styles/default/textures/vertical_separator.png",
-		"Type": "slice"
+		"Type": "stretch"
 	},
 	"MenuBarItem.Hovered":
 	{
 		"Bitmap": "styles/default/textures/button_up.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"MenuBarItem.Clicked":
 	{
 		"Bitmap": "styles/default/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 
 	// Window
 	"Window":
 	{
 		"Bitmap": "styles/default/textures/window.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 
 	// Tab
 	"Tab.Background":
 	{
 		"Bitmap": "styles/default/textures/tab_background.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"Tab.Button":
 	{
 		"Bitmap": "styles/default/textures/tab_button.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"Tab.Button.Inactive":
 	{
@@ -500,35 +501,35 @@
 	"TextBox":
 	{
 		"Bitmap": "styles/default/textures/textbox.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 
 	// ListView
 	"ListView":
 	{
 		"Bitmap": "styles/default/textures/textbox.png",
-		"Type": "slice",
-		"Margin": int "8"
+		"BitmapBorder": int "8",
+		"Type": "slice"
 	},
 
 	// ScrollBar
 	"ScrollBar.Vertical.Background":
 	{
 		"Bitmap": "styles/default/textures/scrollbar_background.png",
-		"Type": "slice",
-		"Margin": vec2 "0, 4"
+		"BitmapBorder": vec2 "0, 4",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb":
 	{
 		"Bitmap": "styles/default/textures/scrollbar_thumb.png",
-		"Type": "slice",
-		"Margin": vec2 "0, 4"
+		"BitmapBorder": vec2 "0, 4",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb.Usable":
 	{
 		"Bitmap": "styles/default/textures/scrollbar_thumb_markings.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
@@ -537,13 +538,13 @@
 	"TreeView.Collapse":
 	{
 		"Bitmap": "styles/default/textures/collapse.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"TreeView.Expand":
 	{
 		"Bitmap": "styles/default/textures/expand.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 
@@ -551,31 +552,31 @@
 	"Slider.Track":
 	{
 		"Bitmap": "styles/default/textures/slider_track.png",
-		"Type": "slice",
-		"Margin": "4, 0"
+		"BitmapBorder": "4, 0",
+		"Type": "slice"
 	},
 	"Slider.Progress":
 	{
 		"Bitmap": "styles/default/textures/slider_progress.png",
-		"Type": "slice",
-		"Margin": "4, 0"
+		"BitmapBorder": "4, 0",
+		"Type": "slice"
 	},
 	"Slider.Handle":
 	{
 		"Bitmap": "styles/default/textures/slider_handle.png",
-		"Type": "image"
+		"Type": "stamp"
 	},
 
 	// Checkbox
 	"CheckBox.Checked":
 	{
 		"Bitmap": "styles/default/textures/checkbox_checked.png",
-		"Type": "image"
+		"Type": "stamp"
 	},
 	"CheckBox.Unchecked":
 	{
 		"Bitmap": "styles/default/textures/checkbox_unchecked.png",
-		"Type": "image"
+		"Type": "stamp"
 	},
 	"CheckBox.Checked.Disabled":
 	{
@@ -600,7 +601,7 @@
 	"ComboBox.Arrow":
 	{
 		"Bitmap": "styles/default/textures/combobox_arrow.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "right",
 		"VerticalAlignment": "center"
 	},
@@ -618,8 +619,8 @@
 	"PropertyWidget":
 	{
 		"Bitmap": "styles/default/textures/propertywidget.png",
-		"Type": "slice",
-		"Margin": int "4"
+		"BitmapBorder": int "4",
+		"Type": "slice"
 	},
 	"PropertyWidget.ReadOnly":
 	{
@@ -630,28 +631,28 @@
 	"FDiskBrowser.Icon.Directory":
 	{
 		"Bitmap": "styles/default/textures/icon_folder.png",
-		"Type": "image"
+		"Type": "stamp"
 	},
 	"FDiskBrowser.Icon.File":
 	{
 		//"Bitmap": "styles/default/textures/icon_folder.png",
-		//"Type": "image"
+		//"Type": "stamp"
 	},
 
 	// AAMP brushes
 	"Popup.Background":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
+		"BitmapBorder": int "4",
 		"Type": "slice",
-		"Color": vec4 "0, 0, 0, 127",
-		"Margin": int "4"
+		"Color": vec4 "0, 0, 0, 127"
 	},
 	"SectionButton.Inactive":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
+		"BitmapBorder": int "4",
 		"Type": "slice",
-		"Color": vec4 "0, 0, 0, 89",
-		"Margin": int "4"
+		"Color": vec4 "0, 0, 0, 89"
 	},
 	"SectionButton.Active":
 	{
@@ -661,151 +662,151 @@
 	"Icon.Playing":
 	{
 		"Bitmap": "styles/default/textures/icon_playing.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Starred":
 	{
 		"Bitmap": "styles/default/textures/icon_star.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Play":
 	{
 		"Bitmap": "styles/default/textures/icon_play.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Pause":
 	{
 		"Bitmap": "styles/default/textures/icon_pause.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Stop":
 	{
 		"Bitmap": "styles/default/textures/icon_stop.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Previous":
 	{
 		"Bitmap": "styles/default/textures/icon_prev.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Next":
 	{
 		"Bitmap": "styles/default/textures/icon_next.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Star":
 	{
 		"Bitmap": "styles/default/textures/icon_star.png",
-		"Type": "image",
+		"Type": "stamp",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MOD":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_mod.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MTM":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_mtm.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.S3M":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_s3m.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.IT":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_it.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.XM":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_xm.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.PSM":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_psm.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.STM":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_stm.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.669":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_669.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.PTM":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_ptm.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MDL":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_mdl.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.ULT":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_ult.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.DMF":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_dmf.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.WAV":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_wav.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MP3":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_mp3.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.OGG":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_ogg.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"Icon.FLAC":
 	{
 		"Bitmap": "styles/default/textures/formats/icon_flac.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	}
 }

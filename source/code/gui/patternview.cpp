@@ -560,7 +560,7 @@ FCanvasRect APatternView::GetPatternRect(const FStyleSheet* pStyleSheet, const F
 	{
 		const FStyleBrush& Brush = pStyleSheet->FindBrush(BrushName);
 		if (Brush.m_Type == FStyleBrush::TYPE_SLICE)
-			return Rect - Brush.m_TextureMargin;
+			return Rect - Brush.m_BitmapBorder;
 	}
 	return Rect;
 }
