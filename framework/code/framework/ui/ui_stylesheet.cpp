@@ -19,7 +19,7 @@ constexpr const char* STYLE_TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align
 constexpr const char* STYLE_VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top", "center", "bottom", "below", nullptr };
 constexpr const char* STYLE_HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 constexpr const char* STYLE_FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
-constexpr const char* STYLE_BRUSH_TYPE_STRINGS[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
+constexpr const char* STYLE_BRUSH_TYPE_STRINGS[] = { "stamp", "tile", "slice", "frame", "outer_frame", "stretch", nullptr };
 
 extern constexpr FHashKey F_UI_COLOR_SELECTION = "Selection";
 extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SelectionInactive";
@@ -108,7 +108,7 @@ void FStyleBrush::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 	m_Type = Properties.ParseEnum<FStyleBrush::LType>("Type", STYLE_BRUSH_TYPE_STRINGS, FStyleBrush::TYPE_SLICE);
 	m_Color = FColor32(Properties.ReturnPropertyValue<ivec4>("Color", ivec4(255)));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("Offset", ivec2(0, 0));
-	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), FCanvasMargin(0));
+	m_SourceTextureMargin = m_Type == TYPE_STRETCH ? FCanvasMargin(0) : FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", STYLE_VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", STYLE_HORIZONTAL_ALIGNMENT_ENUM_STRINGS, F_RECT_HALIGN_LEFT);
 	m_bDisplayScale = Properties.ReturnPropertyValue<bool>("bDisplayScale", true);
@@ -136,8 +136,8 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 
 		switch (m_Type)
 		{
-		case TYPE_IMAGE:
-			PaintImage(pCanvas, Rect, Color);
+		case TYPE_STAMP:
+			PaintStamp(pCanvas, Rect, Color);
 			break;
 		case TYPE_TILE:
 			PaintTile(pCanvas, Rect, Color);
@@ -150,6 +150,9 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 			break;
 		case TYPE_OUTER_FRAME:
 			PaintOuterFrame(pCanvas, Rect, Color);
+			break;
+		case TYPE_STRETCH:
+			PaintStretch(pCanvas, Rect, Color);
 			break;
 		case TYPE_EMPTY:
 			break;
@@ -193,10 +196,10 @@ void FStyleBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FCo
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintImage
+// Function:	PaintStamp
 // Description:	N/A
 // ----------------------------------------------------------------
-void FStyleBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintStamp(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = FCanvasRect::SizeConstruct(GetDimensions());
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
@@ -233,6 +236,15 @@ void FStyleBrush::PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, con
 	OuterRect.Translate(m_Offset);
 
 	PaintSliceInternal(pCanvas, OuterRect, Color, false);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintStretch
+// Description:	N/A
+// ----------------------------------------------------------------
+void FStyleBrush::PaintStretch(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+{
+	pCanvas->PaintTextureStretched(Rect.GetTranslated(m_Offset), m_TextureRect, m_pTexture, Color);
 }
 
 // ----------------------------------------------------------------

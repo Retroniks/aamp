@@ -43,11 +43,12 @@ class FStyleBrush
 public:
 	enum LType
 	{
-		TYPE_IMAGE,			// Single image placed in the input rectangle without scaling
+		TYPE_STAMP,			// Single copy at the bitmap size, placed in the input rectangle by the alignment
 		TYPE_TILE,			// Tile the entire texture inside of the input rectangle
 		TYPE_SLICE,			// 9-slice scaling: corners are fixed, sides and middle stretch based on the margin
 		TYPE_FRAME,			// 9-slice scaling: corners and sides only, middle is not painted
 		TYPE_OUTER_FRAME,	// 9-slice frame outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
+		TYPE_STRETCH,		// Stretch the entire texture to fill the input rectangle, ignores the margin
 		TYPE_COMPOUND,		// Paints other brushes in order. Has no image itself and the child brushes cannot be compound
 		TYPE_EMPTY,			// Paints nothing, only makes sense in inheritance/join
 	};
@@ -67,8 +68,8 @@ public:
 	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions() * m_DisplayScale; }
 
 private:
-	// Paint as TYPE_IMAGE
-	void PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_STAMP
+	void PaintStamp(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as TYPE_TILE
 	void PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 	// Paint as TYPE_SLICE
@@ -79,10 +80,12 @@ private:
 	void PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const;
 	// Paint as TYPE_OUTER_FRAME
 	void PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_STRETCH
+	void PaintStretch(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 public:
 	// Brush type
-	LType m_Type = TYPE_IMAGE;
+	LType m_Type = TYPE_STAMP;
 	// Texture
 	FGpuTexture* m_pTexture = nullptr;
 	// Texture coordinates
