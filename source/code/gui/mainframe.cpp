@@ -563,7 +563,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		if (bStarred != Item->GetPrefixIcon(ICON_INDEX_STARRED).IsValidKey())
 			SetItemStarred(Item, bStarred);
 
-		const bool bPlaying = i == iPlaying;
+		const bool bPlaying = m_bPlaying && i == iPlaying;
 		if (bPlaying != Item->GetPostfixIcon(ICON_INDEX_PLAYING).IsValidKey())
 			SetItemPlaying(Item, bPlaying);
 
