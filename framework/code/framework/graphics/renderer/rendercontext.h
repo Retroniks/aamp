@@ -205,6 +205,14 @@ public:
 	size_t GetHeapLastUsage() const { return m_pSharedData->m_Allocator.GetBytesAllocated(); }
 	// Returns the heap capacity in bytes
 	size_t GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
+	// Returns the last vertex buffer usage in bytes
+	size_t GetVertexBufferLastUsage() const { return m_pSharedData->m_BufferAllocator->GetVertexAllocator().GetBytesAllocated(); }
+	// Returns the vertex buffer capacity in bytes
+	size_t GetVertexBufferCapacity() const { return m_pSharedData->m_BufferAllocator->GetVertexAllocator().GetSize(); }
+	// Returns the last index buffer usage in bytes
+	size_t GetIndexBufferLastUsage() const { return m_pSharedData->m_BufferAllocator->GetIndexAllocator().GetBytesAllocated(); }
+	// Returns the index buffer capacity in bytes
+	size_t GetIndexBufferCapacity() const { return m_pSharedData->m_BufferAllocator->GetIndexAllocator().GetSize(); }
 	// Returns userdata pointer
 	void* GetUserData() { return m_pSharedData->m_pUserData; }
 	// Returns userdata pointer

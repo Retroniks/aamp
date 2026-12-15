@@ -32,6 +32,11 @@ public:
 	// Upload CPU staging data appended since the last flush, cycling the GPU buffers only on the first flush of a frame
 	void FlushUploads(FGpuContext*);
 
+	// Returns the vertex buffer allocator
+	const FMemoryAllocatorLinear& GetVertexAllocator() const { return m_VBAllocator; }
+	// Returns the index buffer allocator
+	const FMemoryAllocatorLinear& GetIndexAllocator() const { return m_IBAllocator; }
+
 private:
 	FGpuBuffer* m_pVB = nullptr;
 	FGpuBuffer* m_pIB = nullptr;
