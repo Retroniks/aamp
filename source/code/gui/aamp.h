@@ -163,6 +163,8 @@ private:
 	// Stop recording and write the pipeline file
 	void StopPipelineRecord();
 
+	// Returns the display scale override from either switch or preferences, 0 follows monitor display scale
+	float32 GetDisplayScaleOverride() const;
 	// Load selected style sheet for the display scale
 	FStyleSheet* LoadStyleSheet(int DisplayScale);
 	// Load the persistent layouts
@@ -219,6 +221,5 @@ private:
 	int m_iLoadedStyle = -1;
 	int m_iStyleOverride = -1;
 
-	bool m_bReloadStyleSheet = false;
 	bool m_bSmokeTest = false;
 };

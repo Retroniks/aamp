@@ -55,7 +55,8 @@ const FPath A_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
 // Window constants
 constexpr ivec2 A_INITIAL_WINDOW_SIZE = ivec2(1152, 648);
-constexpr int32 A_MAX_WINDOW_SIZE = 16384;
+constexpr int A_MAX_WINDOW_SIZE = 16384;
+constexpr int A_MAX_DISPLAY_SCALE = 3;
 
 // Smoke test constants
 constexpr uint32 A_SMOKE_TEST_MIN_FRAMES = 2;
@@ -226,13 +227,6 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	if (DrawableSize.x == 0 || DrawableSize.y == 0 || pWindow->IsMinimized())
 		return;
 
-	// Reload style sheet before rendering
-	if (m_bReloadStyleSheet)
-	{
-		m_UserInterface->ReloadStyleSheet();
-		m_bReloadStyleSheet = false;
-	}
-
 	// Viewport
 	FViewport Viewport(DrawableSize);
 	Viewport.SetOrthographicProjection();
@@ -310,7 +304,7 @@ void AModulePlayerGuiApp::OnInputEvent(const FInputState& InputState, const FInp
 		switch (InputEvent.GetScanCodeEvent().GetScanCode())
 		{
 			case F_INPUT_KEY_F10:
-				m_bReloadStyleSheet = true;
+				m_UserInterface->ReloadStyleSheet();
 				break;
 		}
 	}
@@ -410,6 +404,7 @@ bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
 	const bool bStyleChanged = Preferences.ReturnPropertyValue<int>("Style") != m_Preferences.ReturnPropertyValue<int>("Style");
+	const bool bDisplayScaleChanged = Preferences.ReturnPropertyValue<int>("DisplayScale") != m_Preferences.ReturnPropertyValue<int>("DisplayScale");
 	const bool bAudioDriverChanged = Preferences.ReturnPropertyValue<int>("AudioDriver") != m_Preferences.ReturnPropertyValue<int>("AudioDriver");
 
 	m_Preferences = Preferences;
@@ -419,6 +414,9 @@ void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preference
 		m_Preferences.SetPropertyValue("Hue", 0);
 		m_iStyleOverride = -1;
 	}
+
+	if (bDisplayScaleChanged)
+		m_DisplayScaleOverride = 0.0f;
 
 	if (bAudioDriverChanged)
 		m_Preferences.SetPropertyValue("API", 0);
@@ -452,7 +450,13 @@ void AModulePlayerGuiApp::SavePreferences()
 void AModulePlayerGuiApp::ApplyPreferences()
 {
 	const int iStyle = m_iStyleOverride >= 0 ? m_iStyleOverride : m_Preferences.ReturnPropertyValue<int>("Style");
-	m_bReloadStyleSheet = iStyle != m_iLoadedStyle;
+
+	// Reapply display change
+	m_UserInterface->SetDisplayScaleOverride(GetDisplayScaleOverride());
+
+	// Reload stylesheet if needed
+	if (iStyle != m_iLoadedStyle)
+		m_UserInterface->ReloadStyleSheet();
 
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
@@ -821,7 +825,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 
 	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
-	m_UserInterface->SetDisplayScaleOverride(m_DisplayScaleOverride);
+	m_UserInterface->SetDisplayScaleOverride(GetDisplayScaleOverride());
 
 	if (!m_UserInterface->Initialize(m_MainWindow.GetPtr(), &m_Canvas->GetTextProcessor(), FDelegateFactory::Create<&LThisClass::LoadStyleSheet>(this)))
 		return false;
@@ -1362,6 +1366,18 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 		FVirtualFileSystem::DeleteFile(Filename);
 	}
 #endif
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayScaleOverride
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 AModulePlayerGuiApp::GetDisplayScaleOverride() const
+{
+	if (m_DisplayScaleOverride > 0.0f)
+		return m_DisplayScaleOverride;
+
+	return float32(FClamp(m_Preferences.ReturnPropertyValue<int>("DisplayScale", 0), 0, A_MAX_DISPLAY_SCALE));
 }
 
 // ----------------------------------------------------------------
