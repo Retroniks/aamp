@@ -383,7 +383,7 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 		ivec2 Measure = pTextProcessor->Measure(m_Text.IsEmpty() ? m_UsageText : m_Text, pFont, TextStyle, &TextRectDimensions);
 
 		if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
-			Measure += BorderBrush.m_TextureMargin;
+			Measure += BorderBrush.m_BitmapBorder;
 
 		const int MinWidth = 48;
 		m_CachedDesiredSize.Refresh(pStyleSheet, ivec2(FMax(MinWidth, Measure.x), Measure.y));
@@ -517,9 +517,9 @@ FCanvasRect FTextBox::GetTextRect(const FStyleBrush* pBorderBrush, const FCanvas
 	FCanvasRect TextRect = Rect;
 
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
-		TextRect -= pBorderBrush->m_TextureMargin;
+		TextRect -= pBorderBrush->m_BitmapBorder;
 	else
-		TextRect -= FCanvasMargin(pBorderBrush->m_TextureMargin.GetLeft(), 0, pBorderBrush->m_TextureMargin.GetRight(), 0);
+		TextRect -= FCanvasMargin(pBorderBrush->m_BitmapBorder.GetLeft(), 0, pBorderBrush->m_BitmapBorder.GetRight(), 0);
 
 	return TextRect;
 }
