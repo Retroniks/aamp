@@ -105,6 +105,10 @@
 			"bElasticity": bool "false"
 		}
 	},
+	"FListView.StackLayout":
+	{
+		"Margin": "5, 5, 3, 5"
+	},
 	"FListView.VerticalScrollBar":
 	{
 		join: "FScrollBarVertical"

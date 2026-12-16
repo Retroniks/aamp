@@ -26,11 +26,11 @@
 },
 "FListView.StackLayout":
 {
-	"Margin": "4"
+	"Margin": "4, 4, 3, 4"
 },
 "FListView.VerticalScrollBar":
 {
-	"Margin": "2"
+	"Margin": "0, 2, 2, 2"
 },
 "FTabLayout.Tab":
 {
