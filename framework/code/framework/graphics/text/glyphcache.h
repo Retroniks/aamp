@@ -68,6 +68,8 @@ class FGlyphCache
 	};
 
 public:
+	// Remove all cached entries
+	void Clear();
 	// Create the atlas page and an overflow page below it in one texture. Width and Height are the power-of-two page dimensions
 	void Create(FGpuContext* pContext, int Width, int Height);
 	// Uploads any pending dirty regions to the GPU texture and repacks the atlas after an overflow

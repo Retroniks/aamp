@@ -69,6 +69,25 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 }
 
 // ----------------------------------------------------------------
+// Function:	Clear
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGlyphCache::Clear()
+{
+	m_Bitmap.ClearToBlack();
+	m_aPackers[0].Reset(new FAtlasPacker(ivec2(0, 0), m_PageDimensions));
+	m_aPackers[1].Reset(new FAtlasPacker(ivec2(0, m_PageDimensions.y), m_PageDimensions));
+
+	m_Entries.Clear();
+	m_DirtyRects.Clear();
+	m_bReportedFull = false;
+	m_bRequiresFullUpload = true;
+	m_bRepackPending = false;
+	m_bOverflowUsed = false;
+	m_bTextFull = false;
+}
+
+// ----------------------------------------------------------------
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -78,27 +97,16 @@ void FGlyphCache::Create(FGpuContext* pContext, int Width, int Height)
 	F_ASSERT(Width <= F_GPU_MAX_TEXTURE_SIZE && Height * 2 <= F_GPU_MAX_TEXTURE_SIZE);
 
 	m_pContext = pContext;
+	m_UncachedGlyph = {};
+	m_Frame = 0;
+	m_nAllocationFailures = 0;
 
 	// Create image with the overflow page below the atlas page
 	m_PageDimensions = ivec2(Width, Height);
 	m_Bitmap.Create(FBitmap::FMT_R8_LINEAR, Width, Height * 2);
-	m_Bitmap.ClearToBlack();
-
-	// Create packers
-	m_aPackers[0].Reset(new FAtlasPacker(ivec2(0, 0), m_PageDimensions));
-	m_aPackers[1].Reset(new FAtlasPacker(ivec2(0, Height), m_PageDimensions));
 
 	// Reset state
-	m_Entries.Clear();
-	m_DirtyRects.Clear();
-	m_UncachedGlyph = {};
-	m_Frame = 0;
-	m_nAllocationFailures = 0;
-	m_bReportedFull = false;
-	m_bRequiresFullUpload = true;
-	m_bRepackPending = false;
-	m_bOverflowUsed = false;
-	m_bTextFull = false;
+	Clear();
 
 	// Create the GPU texture once with no initial data; content is populated via uploads
 	FGpuTextureDesc Desc;

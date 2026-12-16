@@ -19,15 +19,17 @@
 // Function:	FCanvas
 // Description:	N/A
 // ----------------------------------------------------------------
-FCanvas::FCanvas(FGpuContext* pContext, int nMaxBatches)
+FCanvas::FCanvas(FGpuContext* pContext, int nMaxBatches, int GlyphCacheSize)
 {
 	m_pContext = pContext;
 	m_CurrentLayer = 0;
 	m_nBatches = 0;
 	m_Batches.SetNum(nMaxBatches);
 
-	// Create font cache
-	m_GlyphCache.Create(pContext, 512, 512);
+	// Create glyph cache
+	if (GlyphCacheSize > 0)
+		m_GlyphCache.Create(pContext, GlyphCacheSize, GlyphCacheSize);
+
 	m_TextProcessor.Initialize(&m_GlyphCache);
 
 	// Create white texture
@@ -242,6 +244,16 @@ void FCanvas::PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, co
 	LBatch* pBatch = AllocBatch(pAttrib, Color);
 	if (pBatch)
 		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetGlyphCache
+// Description:	N/A
+// ----------------------------------------------------------------
+void FCanvas::ResetGlyphCache(int Size)
+{
+	F_ASSERT(m_nBatches == 0);
+	m_GlyphCache.Create(m_pContext, Size, Size);
 }
 
 // ----------------------------------------------------------------

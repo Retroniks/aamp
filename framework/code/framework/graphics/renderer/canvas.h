@@ -82,9 +82,11 @@ class FCanvas
 	};
 
 public:
-	FCanvas(FGpuContext* pContext, int nMaxBatches);
+	FCanvas(FGpuContext* pContext, int nMaxBatches, int GlyphCacheSize);
 	~FCanvas();
 
+	// Clear all cached glyphs (not allowed between paint and render)
+	void ResetGlyphCache(int Size);
 	// Render queued batches
 	void Render(FRenderContext*, int iPass, int BasePriority);
 
