@@ -139,6 +139,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_Info.m_ShortName = "SDL";
 
 	// Fill in capabilities
+	m_Capabilities.m_AlignmentIndexBuffer = sizeof(uint32);
 	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
@@ -883,7 +884,8 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		size_t IndexBufferOffset = 0;
 		FGpuBuffer_SDL* pIndexBufferSDL = FGpuBuffer_SDL::Get(pGeometry->GetIndexBuffer(), IndexBufferOffset);
 		const SDL_GPUBufferBinding IBBinding{ pIndexBufferSDL->GetSDLBuffer(), uint32(IndexBufferOffset) };
-		SDL_BindGPUIndexBuffer(pRenderPass, &IBBinding, SDL_GPU_INDEXELEMENTSIZE_16BIT);
+		const SDL_GPUIndexElementSize IndexSize = pGeometry->GetIndexType() == F_GPU_DATATYPE_UINT32 ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT;
+		SDL_BindGPUIndexBuffer(pRenderPass, &IBBinding, IndexSize);
 	}
 
 	// Push shader constants

@@ -1038,6 +1038,9 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 		size_t IndexBufferOffset = 0;
 		FGpuBuffer_OpenGL* pIndexBufferGL = FGpuBuffer_OpenGL::Get(pGeometry->GetIndexBuffer(), IndexBufferOffset);
 		FGpuBuffer_OpenGL* pVertexBufferGL = FGpuBuffer_OpenGL::Get(pGeometry->GetVertexBuffer());
+		const GLenum IndexTypeGL = FGpuTranslation_OpenGL::ToDataType(pGeometry->GetIndexType());
+		const size_t IndexSize = pGeometry->GetIndexType() == F_GPU_DATATYPE_UINT32 ? sizeof(uint32) : sizeof(uint16);
+		const void* pFirstIndex = (const void*)(IndexBufferOffset + pGeometry->GetFirst() * IndexSize);
 
 		glBindBuffer(GL_ARRAY_BUFFER, pVertexBufferGL->GetBufferGL());
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pIndexBufferGL->GetBufferGL());
@@ -1051,18 +1054,18 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 			FGpuBuffer_OpenGL* pIndirectBufferGL = FGpuBuffer_OpenGL::Get(pCommand->m_pIndirectBuffer, IndirectBufferOffset);
 			const size_t Offset = pCommand->m_IndirectOffset + IndirectBufferOffset;
 			glBindBuffer(GL_DRAW_INDIRECT_BUFFER, pIndirectBufferGL->GetBufferGL());
-			glMultiDrawElementsIndirect(PrimitiveGL, GL_UNSIGNED_SHORT, (void*)Offset, pCommand->m_nDrawCount, 0);
+			glMultiDrawElementsIndirect(PrimitiveGL, IndexTypeGL, (void*)Offset, pCommand->m_nDrawCount, 0);
 			glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
 		}
 		else if (pCommand->m_nInstances > 1)
 		{
 			// Draw indexed instanced
-			glDrawElementsInstanced(PrimitiveGL, pGeometry->GetCount(), GL_UNSIGNED_SHORT, (void*)(pint)(IndexBufferOffset + pGeometry->GetFirst()*2), pCommand->m_nInstances);
+			glDrawElementsInstanced(PrimitiveGL, pGeometry->GetCount(), IndexTypeGL, pFirstIndex, pCommand->m_nInstances);
 		}
 		else
 		{
 			// Draw indexed
-			glDrawElements(PrimitiveGL, pGeometry->GetCount(), GL_UNSIGNED_SHORT, (void*)(pint)(IndexBufferOffset + pGeometry->GetFirst()*2));
+			glDrawElements(PrimitiveGL, pGeometry->GetCount(), IndexTypeGL, pFirstIndex);
 		}
 	}
 	else

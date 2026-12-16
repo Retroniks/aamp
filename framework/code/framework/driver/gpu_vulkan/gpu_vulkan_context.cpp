@@ -269,6 +269,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
+	m_Capabilities.m_AlignmentIndexBuffer = sizeof(uint32);
 	m_Capabilities.m_AlignmentConstantBuffer = int(m_MinUniformBufferOffsetAlignment);
 
 	// Clip space: Vulkan NDC Z is [0, 1], same as SDL Vulkan backend
@@ -2304,7 +2305,8 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 	{
 		size_t IndexBufferOffset = 0;
 		FGpuBuffer_Vulkan* pIndexBufferVulkan = FGpuBuffer_Vulkan::Get(pGeometry->GetIndexBuffer(), IndexBufferOffset);
-		vkCmdBindIndexBuffer(CommandBuffer, pIndexBufferVulkan->GetBuffer(), IndexBufferOffset, VK_INDEX_TYPE_UINT16);
+		const VkIndexType IndexType = pGeometry->GetIndexType() == F_GPU_DATATYPE_UINT32 ? VK_INDEX_TYPE_UINT32 : VK_INDEX_TYPE_UINT16;
+		vkCmdBindIndexBuffer(CommandBuffer, pIndexBufferVulkan->GetBuffer(), IndexBufferOffset, IndexType);
 	}
 
 	// Draw

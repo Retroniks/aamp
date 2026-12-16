@@ -39,7 +39,7 @@ public:
 	// Set geometry and primitive topology
 	void Create(FGpuPrimitive, FGpuBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
 	// Set geometry and primitive topology
-	void Create(FGpuPrimitive, FGpuBuffer* pVB, FGpuBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount);
+	void Create(FGpuPrimitive, FGpuBuffer* pVB, FGpuBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount, FGpuDataType IndexType = F_GPU_DATATYPE_UINT16);
 	// Destroy geometry
 	void Destroy();
 	// Declare vertex attribute properties
@@ -55,6 +55,8 @@ public:
 	FGpuBuffer* GetVertexBuffer() const { return m_pVB; }
 	// Returns the primitive topology
 	FGpuPrimitive GetPrimitive() const { return m_Primitive; }
+	// Returns the index type, either F_GPU_DATATYPE_UINT16 or F_GPU_DATATYPE_UINT32
+	FGpuDataType GetIndexType() const { return m_IndexType; }
 	// Returns the first element index
 	uint32 GetFirst() const { return m_iFirst; }
 	// Returns the element count
@@ -73,6 +75,8 @@ public:
 private:
 	// Primitive to render
 	FGpuPrimitive m_Primitive;
+	// Index buffer datatype
+	FGpuDataType m_IndexType;
 	// Index buffer
 	FGpuBuffer* m_pIB;
 	// Vertex buffer
