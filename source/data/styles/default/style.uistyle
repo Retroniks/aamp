@@ -41,13 +41,13 @@
 {
 	"Default":
 	{
-		"Filename": "font/segoeui.ttf",
-		"Size": int "14"
+		"Filename": "font/opensans.ttf",
+		"Size": int "13"
 	},
 	"Caption":
 	{
 		join: "Default",
-		"Size": int "18"
+		"Size": int "17"
 	},
 	"FixedSys":
 	{
