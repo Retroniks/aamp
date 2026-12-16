@@ -16,7 +16,7 @@ DataPath = os.path.join(RootPath, "source", "data")
 ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
 ShaderBinaryPath = os.path.join(DataPath, "shaders")
 ShaderFormats = "opengl3,spirv"
-VersionHeaderPath = os.path.join(RootPath, "source", "code", "common", "common.h")
+VersionHeaderPath = os.path.join(RootPath, "source", "code", "common", "version.h")
 HostSystem = platform.system()
 IsWindows = HostSystem == "Windows"
 ExeSuffix = ".exe" if IsWindows else ""
@@ -39,10 +39,13 @@ def ReadVersion():
 			Header = File.read()
 	except OSError as Error:
 		sys.exit("error: could not read '%s': %s" % (VersionHeaderPath, Error))
-	Match = re.search(r'^\s*#\s*define\s+A_VERSION\s+"([^"\r\n]+)"', Header, re.MULTILINE)
-	if Match is None:
-		sys.exit("error: A_VERSION string not found in '%s'" % VersionHeaderPath)
-	return Match.group(1)
+	Numbers = []
+	for Name in ("A_VERSION_MAJOR", "A_VERSION_MINOR", "A_VERSION_PATCH"):
+		Match = re.search(r"^\s*#\s*define\s+%s\s+(\d+)\s*$" % Name, Header, re.MULTILINE)
+		if Match is None:
+			sys.exit("error: %s number not found in '%s'" % (Name, VersionHeaderPath))
+		Numbers.append(Match.group(1))
+	return "v" + ".".join(Numbers)
 
 def GetBamCommand(Target):
 	Bam = os.path.join(RootPath, "framework", "tools", "bam.exe") if IsWindows else "bam"
@@ -196,7 +199,21 @@ def ReadManifest():
 		if any(Name == Other for Other, _, _ in LooseFiles):
 			sys.exit("error: loose file '%s' is listed twice or has the package path '%s' of another loose file" % (Source, Name))
 		LooseFiles.append((Name, Pathname, InData))
-	return AddonDirectories, LooseFiles, Excludes
+	return AddonDirectories, LooseFiles, Excludes, ReadLicenses(Manifest["licenses"])
+
+def ReadLicenses(Licenses):
+	# Join the license files to one Markdown text, a file with a title is plain text and a file without one is Markdown
+	Sections = []
+	for Source in Licenses["sources"]:
+		Pathname = os.path.join(RootPath, Source["file"])
+		try:
+			with open(Pathname, encoding="utf-8") as File:
+				Text = File.read().strip("\n")
+		except (OSError, ValueError) as Error:
+			sys.exit("error: could not read license file '%s': %s" % (Pathname, Error))
+		Title = Source.get("title")
+		Sections.append(Text if Title is None else "# %s\n\n```text\n%s\n```" % (Title, Text))
+	return Licenses["name"], "\n\n".join(Sections) + "\n"
 
 def CollectAddonArchives(AddonDirectories, LooseFiles, Excludes):
 	Files, _ = ListDataFiles(Excludes)
@@ -242,6 +259,20 @@ def WritePk(Pathname, Files):
 				Archive.writestr(Info, File.read(), zipfile.ZIP_DEFLATED, 9)
 	os.replace(TempPathname, Pathname)
 
+def WriteZip(Pathname, Directory, Licenses):
+	LicensesName, LicensesText = Licenses
+	Files = []
+	for Parent, _, Names in os.walk(Directory):
+		for Name in Names:
+			SourcePathname = os.path.join(Parent, Name)
+			Files.append((os.path.relpath(SourcePathname, Directory).replace(os.sep, "/"), SourcePathname))
+	with zipfile.ZipFile(Pathname, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as Archive:
+		for Name, SourcePathname in sorted(Files):
+			Archive.write(SourcePathname, Name)
+		Info = zipfile.ZipInfo(LicensesName, date_time=datetime.datetime.now().timetuple()[:6])
+		Info.external_attr = 0o644 << 16
+		Archive.writestr(Info, LicensesText.encode("utf-8"), zipfile.ZIP_DEFLATED, 9)
+
 def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
 	if OldCrcs is None:
 		print("No previous %s to compare with" % ArchiveName)
@@ -257,15 +288,22 @@ def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
 		for Entry in Names:
 			print("  %-8s%s" % (Label, Entry))
 
-def ValidateOutputPaths(Paths):
+def ValidateOutputPaths(Directories, ZipPaths):
 	ResolvedPaths = []
-	for Pathname in Paths:
-		if os.path.lexists(Pathname) and (os.path.islink(Pathname) or not os.path.isdir(Pathname)):
-			sys.exit("error: package destination '%s' must be a directory" % Pathname)
+	for Pathname in Directories + ZipPaths:
+		IsZip = Pathname in ZipPaths
+		IsExpectedType = os.path.isfile(Pathname) if IsZip else os.path.isdir(Pathname)
+		if os.path.lexists(Pathname) and (os.path.islink(Pathname) or not IsExpectedType):
+			sys.exit("error: package destination '%s' must be a %s" % (Pathname, "file" if IsZip else "directory"))
 		Resolved = os.path.normcase(os.path.realpath(Pathname)).rstrip(os.sep) + os.sep
 		if any(Resolved.startswith(Other) or Other.startswith(Resolved) for Other in ResolvedPaths):
 			sys.exit("error: package destinations must be different and must not contain one another")
 		ResolvedPaths.append(Resolved)
+
+def ValidateReplacedPackage(Pathname, Executable):
+	# Publishing deletes the contents of the destination, so it must be empty or a package
+	if os.path.isdir(Pathname) and os.listdir(Pathname) and not os.path.isfile(os.path.join(Pathname, Executable)):
+		sys.exit("error: package destination '%s' is not empty and has no '%s', so it is not replaced" % (Pathname, Executable))
 
 def StagePackage(Destination, Stack):
 	# Stage beside the destination so publishing can use a directory rename.
@@ -280,16 +318,16 @@ def PublishPackages(Packages):
 	Replaced = []
 	try:
 		for Destination, Package in Packages:
-			Previous = os.path.join(os.path.dirname(Package), "previous")
-			if os.path.isdir(Destination):
+			Previous = Package + ".previous"
+			if os.path.exists(Destination):
 				os.replace(Destination, Previous)
 			Replaced.append((Destination, Package, Previous))
 			os.replace(Package, Destination)
 	except OSError:
 		for Destination, Package, Previous in reversed(Replaced):
-			if os.path.isdir(Destination):
+			if os.path.exists(Destination):
 				os.replace(Destination, Package)
-			if os.path.isdir(Previous):
+			if os.path.exists(Previous):
 				os.replace(Previous, Destination)
 		raise
 
@@ -298,7 +336,7 @@ def Main():
 	Version = ReadVersion()
 	DefaultDirectory = ".workspace/package/aamp-" + Version
 	DefaultCliDirectory = ".workspace/package/aamp-cli-" + Version
-	Parser = argparse.ArgumentParser(description="Build aamp and aamp-cli in release for default and legacy CPUs (SSE4), package each aamp build with data and add-on packs and the loose files of the manifest and each aamp-cli build on its own")
+	Parser = argparse.ArgumentParser(description="Build aamp and aamp-cli in release for default and legacy CPUs (SSE4), package each aamp build with data and add-on packs and the loose files of the manifest as a directory and a zip file with the licenses and each aamp-cli build on its own as a directory")
 	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default aamp build, the legacy CPU build adds -legacy-cpu (default: " + DefaultDirectory + ")")
 	Parser.add_argument("--cli-out", default=os.path.join(RootPath, DefaultCliDirectory), help="destination directory of the default aamp-cli build, the legacy CPU build adds -legacy-cpu (default: " + DefaultCliDirectory + ")")
 	Parser.add_argument("--target", help="target passed to bam (uses bam's default if omitted)")
@@ -310,10 +348,14 @@ def Main():
 	Target = Arguments.target
 	print("Target: %s" % ("bam default" if Target is None else Target))
 
-	AddonDirectories, LooseFiles, Excludes = ReadManifest()
+	AddonDirectories, LooseFiles, Excludes, Licenses = ReadManifest()
 	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
 	CliOutPaths = [os.path.abspath(Arguments.cli_out) + Suffix for Suffix, _ in Variants]
-	ValidateOutputPaths(OutPaths + CliOutPaths)
+	ZipPaths = {Pathname: Pathname + ".zip" for Pathname in OutPaths}
+	ValidateOutputPaths(OutPaths + CliOutPaths, list(ZipPaths.values()))
+	for OutPath, CliOutPath in zip(OutPaths, CliOutPaths):
+		ValidateReplacedPackage(OutPath, GuiExecutable)
+		ValidateReplacedPackage(CliOutPath, CliExecutable)
 	OldPacks = {OutPath: ReadPackageCrcs(OutPath) for OutPath in OutPaths}
 
 	with ExitStack() as Stack:
@@ -327,12 +369,20 @@ def Main():
 		Archives = CollectAddonArchives(AddonDirectories, LooseFiles, Excludes)
 		for OutPath in OutPaths:
 			WriteGuiPackage(OutPath, Staged[OutPath], LooseFiles, Archives, OldPacks[OutPath])
-		PublishPackages(Staged.items())
+		StagedZips = {}
+		for OutPath, ZipPath in ZipPaths.items():
+			StagedZips[ZipPath] = Staged[OutPath] + ".zip"
+			WriteZip(StagedZips[ZipPath], Staged[OutPath], Licenses)
+		PublishPackages(list(Staged.items()) + list(StagedZips.items()))
 
 	for CliOutPath in CliOutPaths:
 		print("")
 		print("Packaged %s" % CliOutPath)
 		print("  %-24s%10d bytes" % (CliExecutable, os.path.getsize(os.path.join(CliOutPath, CliExecutable))))
+
+	print("")
+	for ZipPath in ZipPaths.values():
+		print("Zipped %s  %d bytes" % (ZipPath, os.path.getsize(ZipPath)))
 
 def BuildExecutables(Target, GuiPackage, CliPackage, Options):
 	# Both variants share bam's build directory. Copy each build before starting the next.

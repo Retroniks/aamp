@@ -7,6 +7,14 @@
 	"loose-files": [
 		"source/data/demosongs.zip"
 	],
+	"licenses": {
+		"name": "LICENCES.md",
+		"sources": [
+			{ "title": "aamp", "file": "LICENSE" },
+			{ "title": "Open Sans", "file": "source/data/font/opensans-license.txt" },
+			{ "file": "framework/sdk/THIRD-PARTY-NOTICES.md" }
+		]
+	},
 	"exclude": [
 		"app/aamp.manifest",
 		"app/icon.ico"

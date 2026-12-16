@@ -83,7 +83,7 @@ Build output goes to `.bam/<target>/<config>/exe/`.
 
 ### Package
 
-Build a release package with `script/build-package.py`. Packages are written to `.workspace/package/` by default.
+Build a release package with `script/build-package.py`. Packages are written to `.workspace/package/` by default. Each run builds two variants: default (AVX2) and `-legacy-cpu` (SSE4).
 
 On Windows, `script\build-package.bat` builds target `win-clang` which requires the Visual Studio LLVM tools. Running the Python script directly allows you to set the target manually, for example `--target win` for the MSVC toolchain or `--target win-clang` for the LLVM toolchain.
 
