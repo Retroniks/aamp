@@ -4,7 +4,10 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 
 <div align="center">
 
-![aamp screenshot](doc/screenshot.png)
+<p>
+<img src="doc/screenshot0.png" alt="aamp screenshot" width="800">
+<img src="doc/screenshot1.png" alt="aamp screenshot" width="800">
+</p>
 
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20FreeBSD%20%7C%20Linux-blue)]()
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](LICENSE)
