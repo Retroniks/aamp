@@ -286,7 +286,7 @@ public:
 			}
 
 			// Create canvas
-			m_WindowInstances[iWindow].m_Canvas.Reset(new FCanvas(m_WindowInstances[iWindow].m_Window->GetGpuContext(), 256));
+			m_WindowInstances[iWindow].m_Canvas.Reset(new FCanvas(m_WindowInstances[iWindow].m_Window->GetGpuContext(), 256, 256));
 
 			// Create render context
 			m_WindowInstances[iWindow].m_RenderContext.Reset(new FRenderContext);
@@ -878,6 +878,8 @@ public:
 
 		while (m_CloseWindowBitmask != 0)
 		{
+			// Deactivate the context on the GPU thread before it is destroyed
+			m_GpuThread.Submit(nullptr, nullptr);
 			m_GpuThread.Wait();
 
 			const int iWindow = FCpu::BitScanReverse32(m_CloseWindowBitmask);
