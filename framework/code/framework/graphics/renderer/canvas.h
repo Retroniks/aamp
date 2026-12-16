@@ -63,7 +63,7 @@ class FCanvas
 
 	struct LBatch
 	{
-		FArray<uint16> m_Indices;
+		FArray<uint32> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
 		FColor128Linear m_Color;

@@ -4,7 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/debug/profile.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
@@ -273,18 +272,12 @@ void FCanvas::Render(FRenderContext* pRC, int iPass, int BasePriority)
 	// Allocate vertex buffer (non-tiled)
 	FGpuBuffer* pVB = nullptr;
 	if (!m_Vertices.IsEmpty())
-	{
-		void* pVBData = pRC->Alloc(m_Vertices.GetByteSize(), m_Vertices.GetPtr());
-		pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, m_Vertices.GetByteSize(), pVBData);
-	}
+		pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, m_Vertices.GetByteSize(), m_Vertices.GetPtr());
 
 	// Allocate vertex buffer (tiled - separate struct, separate VB)
 	FGpuBuffer* pVBTiled = nullptr;
 	if (!m_VerticesTiled.IsEmpty())
-	{
-		void* pData = pRC->Alloc(m_VerticesTiled.GetByteSize(), m_VerticesTiled.GetPtr());
-		pVBTiled = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, m_VerticesTiled.GetByteSize(), pData);
-	}
+		pVBTiled = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, m_VerticesTiled.GetByteSize(), m_VerticesTiled.GetPtr());
 
 	// Render batches
 	for (int iBatch = 0; iBatch < m_nBatches; iBatch++)
@@ -316,8 +309,8 @@ void FCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, const FC
 	int iIndex = pBatch->m_Indices.GetNum();
 
 	pBatch->m_Indices.Expand(2);
-	pBatch->m_Indices[iIndex++] = uint16(iVertex);
-	pBatch->m_Indices[iIndex  ] = uint16(iVertex + 1);
+	pBatch->m_Indices[iIndex++] = uint32(iVertex);
+	pBatch->m_Indices[iIndex  ] = uint32(iVertex + 1);
 
 	m_Vertices.Expand(2);
 	m_Vertices[iVertex].m_aPosition[0] = int16(p0.x);
@@ -328,8 +321,6 @@ void FCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, const FC
 	m_Vertices[iVertex].m_aPosition[0] = int16(p1.x);
 	m_Vertices[iVertex].m_aPosition[1] = int16(p1.y);
 	m_Vertices[iVertex].m_Color = m_Vertices[iVertex - 1].m_Color;
-
-	F_ASSERT(m_Vertices.GetNum() < 0x10000);
 }
 
 // ----------------------------------------------------------------
@@ -352,12 +343,12 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 		int iIndex  = pBatch->m_Indices.GetNum();
 
 		pBatch->m_Indices.Expand(6);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 1);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
-		pBatch->m_Indices[iIndex  ] = uint16(iVertex + 3);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 1);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 2);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 2);
+		pBatch->m_Indices[iIndex  ] = uint32(iVertex + 3);
 
 		m_VerticesTiled.Expand(4);
 		for (int i = 0; i < 4; i++)
@@ -393,8 +384,6 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Min.y);
 		m_VerticesTiled[iVertex].m_aUV[0] = LocalW;
 		m_VerticesTiled[iVertex].m_aUV[1] = 0;
-
-		F_ASSERT(m_VerticesTiled.GetNum() <= FNumericLimits<uint16>::GetMax());
 	}
 	else
 	{
@@ -402,12 +391,12 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 		int iIndex  = pBatch->m_Indices.GetNum();
 
 		pBatch->m_Indices.Expand(6);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 1);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex);
-		pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
-		pBatch->m_Indices[iIndex  ] = uint16(iVertex + 3);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 1);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 2);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex);
+		pBatch->m_Indices[iIndex++] = uint32(iVertex + 2);
+		pBatch->m_Indices[iIndex  ] = uint32(iVertex + 3);
 
 		m_Vertices.Expand(4);
 		m_Vertices[iVertex].m_aPosition[0] = int16(Min.x);
@@ -432,8 +421,6 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 		m_Vertices[iVertex].m_aPosition[1] = int16(Min.y);
 		m_Vertices[iVertex].m_aUV[0] = uint16(MaxUV.x);
 		m_Vertices[iVertex].m_aUV[1] = uint16(MinUV.y);
-
-		F_ASSERT(m_Vertices.GetNum() <= FNumericLimits<uint16>::GetMax());
 	}
 }
 
@@ -469,7 +456,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 	if (BatchType == BATCHTYPE_CUSTOM)
 	{
 		// Render quad with custom attributes
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices, F_GPU_DATATYPE_UINT32);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
@@ -479,7 +466,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 	}
 	else if (BatchType == BATCHTYPE_QUAD)
 	{
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices, F_GPU_DATATYPE_UINT32);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
@@ -492,7 +479,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 	}
 	else if (BatchType == BATCHTYPE_GLYPH)
 	{
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices, F_GPU_DATATYPE_UINT32);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
@@ -505,7 +492,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 	}
 	else if (BatchType == BATCHTYPE_QUAD_TILED)
 	{
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVBTiled, pIB, false, sizeof(LVertexTiled), 0, nIndices);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVBTiled, pIB, false, sizeof(LVertexTiled), 0, nIndices, F_GPU_DATATYPE_UINT32);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD1, 8, 4, F_GPU_DATATYPE_UINT16);
@@ -520,7 +507,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 	else if (BatchType == BATCHTYPE_LINE)
 	{
 		// Render line data
-		pGeometry->Create(F_GPU_PRIMITIVE_LINE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices);
+		pGeometry->Create(F_GPU_PRIMITIVE_LINE_LIST, pVB, pIB, false, sizeof(LVertex), 0, nIndices, F_GPU_DATATYPE_UINT32);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8, true);
 
