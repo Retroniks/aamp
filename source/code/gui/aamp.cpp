@@ -112,6 +112,17 @@ static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 }
 
 // ----------------------------------------------------------------
+// Function:	GetGlyphCacheSize
+// Description:	N/A
+// ----------------------------------------------------------------
+static int GetGlyphCacheSize(int DisplayScale)
+{
+	return DisplayScale <= 1 ? 512 : 1024;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	AModulePlayerGuiApp
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -823,7 +834,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 		return false;
 
-	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
+	m_Canvas.Reset(new FCanvas(pGpuContext, 1024, 0));
 	m_UserInterface.Reset(new FUserInterface);
 	m_UserInterface->SetDisplayScaleOverride(GetDisplayScaleOverride());
 
@@ -1424,6 +1435,9 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(int DisplayScale)
 
 	// Previous GPU commands can still refer to the old brush atlas
 	m_GpuThread.Wait();
+
+	// Reset glyph cache since otherwise old glyphs stay until cache is full
+	m_Canvas->ResetGlyphCache(GetGlyphCacheSize(DisplayScale));
 
 	m_StyleSheet = FMove(StyleSheet);
 	m_iLoadedStyle = iStyle;
