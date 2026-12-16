@@ -403,11 +403,19 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice(bool bFavorDiscreteGPU)
 
 	const VkPhysicalDeviceType PreferredDeviceType = bFavorDiscreteGPU ? VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU : VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;
 
-	// Prefer the requested device type and fall back to any device
+	// Prefer the requested device type and fall back to the first device with a supported version
 	for (int iDevice = 0; iDevice < PhysicalDevices.GetNum(); iDevice++)
 	{
 		VkPhysicalDeviceProperties Properties{};
 		vkGetPhysicalDeviceProperties(PhysicalDevices[iDevice], &Properties);
+
+		// Instance creation accepts devices older than the requested version
+		if (Properties.apiVersion < F_VULKAN_API_VERSION)
+			continue;
+
+		if (m_PhysicalDevice == VK_NULL_HANDLE)
+			m_PhysicalDevice = PhysicalDevices[iDevice];
+
 		if (Properties.deviceType == PreferredDeviceType)
 		{
 			m_PhysicalDevice = PhysicalDevices[iDevice];
@@ -416,7 +424,10 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice(bool bFavorDiscreteGPU)
 	}
 
 	if (m_PhysicalDevice == VK_NULL_HANDLE)
-		m_PhysicalDevice = PhysicalDevices[0];
+	{
+		FLog::Error("[VulkanDrv] No device supports Vulkan %u.%u", VK_API_VERSION_MAJOR(F_VULKAN_API_VERSION), VK_API_VERSION_MINOR(F_VULKAN_API_VERSION));
+		return false;
+	}
 
 	// Read limits
 	VkPhysicalDeviceProperties DeviceProperties{};
