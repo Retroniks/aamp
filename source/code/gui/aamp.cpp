@@ -811,7 +811,7 @@ void AModulePlayerGuiApp::CreateRenderResources()
 {
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
-	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(1024), F_KIBIBYTES(512), F_KIBIBYTES(256), nullptr);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(1024), F_KIBIBYTES(1536), F_KIBIBYTES(1024), nullptr);
 	m_RenderContext->DeclarePass(0, "UI", 1024, false);
 
 	// Create render utilities (before GPU thread deactivates context)
