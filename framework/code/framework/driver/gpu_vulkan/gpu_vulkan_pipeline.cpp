@@ -51,13 +51,13 @@ static bool IsIdentityRecordCurrent(const FArray<uint8>& Data, VkPhysicalDevice 
 	// Tag is checked separately, so the log tells a foreign payload apart from a device or driver change
 	if (FMemory::Compare(Data.GetPtr(), aExpected, sizeof(F_VULKAN_PIPELINE_CACHE_TAG)) != 0)
 	{
-		FLog::Warning("[VulkanDrv] The pipeline cache payload is not a Vulkan payload, rebuilding it");
+		FLog::Warning("[VulkanDrv] Pipeline cache payload is not a Vulkan payload, rebuilding it");
 		return false;
 	}
 
 	if (FMemory::Compare(Data.GetPtr(), aExpected, F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE) != 0)
 	{
-		FLog::Warning("[VulkanDrv] The pipeline cache payload was produced on another device or driver, rebuilding it");
+		FLog::Warning("[VulkanDrv] Pipeline cache payload was produced on another device or driver, rebuilding it");
 		return false;
 	}
 
@@ -328,7 +328,7 @@ bool FGpuPipelineCache_Vulkan::ImportData(const FArray<uint8>& Data)
 	VkPipelineCache TempCache = VK_NULL_HANDLE;
 	if (vkCreatePipelineCache(m_Device, &CacheInfo, nullptr, &TempCache) != VK_SUCCESS)
 	{
-		FLog::Warning("[VulkanDrv] The persisted pipeline cache payload was rejected by the driver");
+		FLog::Warning("[VulkanDrv] Pipeline cache payload was rejected by the driver");
 		return false;
 	}
 

@@ -2514,7 +2514,7 @@ void FGpuContext_Vulkan::LoadPipelineCache()
 
 	if (PipelineCache.IsStale(m_PipelineRecording.m_SourceRecord))
 	{
-		FLog::Warning("[VulkanDrv] The pipeline cache was built for another pipeline record, rebuilding it");
+		FLog::Warning("[VulkanDrv] Pipeline cache was built for another pipeline record, rebuilding it");
 		return;
 	}
 
