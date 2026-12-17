@@ -141,8 +141,7 @@
 	},
 	"FMenuItem":
 	{
-		"Padding": "16pt, 3pt",
-		"Border": "0, 0, 16pt, 0"
+		"Padding": "16pt, 3pt, 32pt, 3pt"
 	},
 	"FMenuItem.Label":
 	{

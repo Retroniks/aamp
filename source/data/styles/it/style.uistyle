@@ -107,8 +107,7 @@
 	},
 	"FMenuItem":
 	{
-		"Padding": "8pt, 2pt",
-		"Border": "0, 0, 16pt, 0"
+		"Padding": "16pt, 4pt, 32pt, 4pt"
 	},
 	"FMenuItem:Hovered":
 	{
