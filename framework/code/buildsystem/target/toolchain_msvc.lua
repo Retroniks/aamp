@@ -24,7 +24,10 @@ local function ScanRCDependencies(rc_path)
 	local deps = {}
 	for line in file:lines() do
 		local stripped = line:match("^%s*(.-)%s*$")
-		if not stripped:match("^//") and not stripped:match("^#") then
+		local include_path = stripped:match('^#%s*include%s+"([^"]+)"')
+		if include_path then
+			table.insert(deps, PathJoin(rc_dir, include_path))
+		elseif not stripped:match("^//") and not stripped:match("^#") and not stripped:match("^VALUE%s") then
 			for path in stripped:gmatch('"([^"]+%.[^"]+)"') do
 				table.insert(deps, PathJoin(rc_dir, path))
 			end
