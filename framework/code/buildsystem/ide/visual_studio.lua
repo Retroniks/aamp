@@ -145,6 +145,7 @@ local function GenerateVisualStudioProject(workspace_path, project, build_infos)
 	end
 
 	vcxproj_xml:Write('<Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />')
+	vcxproj_xml:Write('<PropertyGroup><IntDir>.vs\\intermediate\\$(MSBuildProjectName)\\$(Configuration)\\</IntDir><OutDir>$(IntDir)</OutDir></PropertyGroup>')
 	vcxproj_xml:Write('<ImportGroup Label="ExtensionSettings">')
 	vcxproj_xml:Write('</ImportGroup>')
 
