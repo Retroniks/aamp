@@ -1,2 +1,26 @@
+#include "../common/version.h"
+
 IDI_ICON1 ICON "../../data/app/icon.ico"
 1 24 "../../data/app/aamp.manifest"
+
+1 VERSIONINFO
+FILEVERSION A_VERSION_MAJOR,A_VERSION_MINOR,A_VERSION_PATCH,0
+PRODUCTVERSION A_VERSION_MAJOR,A_VERSION_MINOR,A_VERSION_PATCH,0
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "040904B0"
+		BEGIN
+			VALUE "FileDescription", "aamp"
+			VALUE "FileVersion", A_VERSION
+			VALUE "InternalName", "aamp"
+			VALUE "OriginalFilename", "aamp.exe"
+			VALUE "ProductName", "aamp"
+			VALUE "ProductVersion", A_VERSION
+		END
+	END
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x0409, 1200
+	END
+END

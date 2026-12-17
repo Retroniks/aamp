@@ -7,8 +7,8 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include "version.h"
 
-#define A_VERSION "v3.0.0"
 #define A_AUTHOR "Marcus Buretorp (marcus.buretorp@gmail.com)"
 
 // Constants
