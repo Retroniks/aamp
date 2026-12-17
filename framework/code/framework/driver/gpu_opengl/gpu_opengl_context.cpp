@@ -71,10 +71,7 @@ FGpuContext_OpenGL::FGpuContext_OpenGL() = default;
 // Function:	~FGpuContext_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_OpenGL::~FGpuContext_OpenGL()
-{
-	Destroy();
-}
+FGpuContext_OpenGL::~FGpuContext_OpenGL() = default;
 
 // ----------------------------------------------------------------
 // Function:	Create

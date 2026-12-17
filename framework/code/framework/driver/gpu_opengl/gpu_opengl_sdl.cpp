@@ -92,9 +92,31 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Inf
 	m_Capabilities.m_bSwapchainSRGB = bSRGBCapable != 0;
 	ApplySwapInterval(Info.m_SwapInterval);
 
-	if (!gladLoadGL(SDL_GL_GetProcAddress))
+	const int LoadedVersion = gladLoadGL(SDL_GL_GetProcAddress);
+	if (LoadedVersion == 0)
 	{
 		FLog::Error("[OpenGLDrv] gladLoadGL failed");
+		return false;
+	}
+
+	// Check loaded OpenGL version
+	if (LoadedVersion < GLAD_MAKE_VERSION(MajorVersion, MinorVersion))
+	{
+		const FString ErrorMessage = FStringFormat(
+			"OpenGL %i.%i is required but only %i.%i is supported. Try updating your graphics drivers.",
+			MajorVersion,
+			MinorVersion,
+			GLAD_VERSION_MAJOR(LoadedVersion),
+			GLAD_VERSION_MINOR(LoadedVersion)
+		);
+
+		FLog::Error("[OpenGLDrv] %s", ErrorMessage.GetPtr());
+
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenGLDrv", ErrorMessage.GetPtr(), 0);
+
+		SDL_GL_DestroyContext(m_pSDLGLContext);
+		m_pSDLGLContext = nullptr;
+
 		return false;
 	}
 
