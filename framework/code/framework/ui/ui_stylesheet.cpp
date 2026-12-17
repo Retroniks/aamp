@@ -349,7 +349,6 @@ void FStyle::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 	Properties.ParseFlags("TextStyle", STYLE_TEXT_STYLE_FLAG_STRINGS, m_TextStyle);
 
 	m_Margin = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), DefaultMargin), DisplayScale);
-	m_Border = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Border"), DefaultMargin), DisplayScale);
 	m_Padding = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Padding"), DefaultMargin), DisplayScale);
 
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SizeRule", STYLE_SIZE_RULE_ENUM_STRINGS, m_SizeRule);

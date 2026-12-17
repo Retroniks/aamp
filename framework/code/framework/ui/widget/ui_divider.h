@@ -51,7 +51,7 @@ public:
 	LAxis GetAxis() const { return m_Axis; }
 	// Returns the coordinate along the drag axis where the divider including margin starts, only valid while dragging
 	int GetDragCoordinate(const FStyleSheet*) const;
-	// Returns the space the divider takes along the drag axis, including margin, border and padding
+	// Returns the space the divider takes along the drag axis, including margin and padding
 	int GetThickness(const FStyleSheet*) const;
 	// Returns the coordinate of a position along the drag axis
 	int GetAxisCoordinate(const ivec2& Position) const { return m_Axis == AXIS_VERTICAL ? Position.y : Position.x; }

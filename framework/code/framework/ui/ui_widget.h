@@ -219,9 +219,7 @@ public:
 	const FSharedPtr<FWidget> GetParent() const { return m_Parent.Lock(); }
 	// Returns the margin that defines the empty space around this widgets
 	const FCanvasMargin& GetMargin(const FStyleSheet*) const;
-	// Returns the border
-	const FCanvasMargin& GetBorder(const FStyleSheet*) const;
-	// Returns the padding that defines the empty space from the border to the first child widget
+	// Returns the padding that defines the empty space from the widget bounds to the content
 	const FCanvasMargin& GetPadding(const FStyleSheet*) const;
 	// Returns optional properties for the current named style
 	const FPropertyMapHashKey& GetWidgetProperties(const FStyleSheet*) const;
@@ -234,7 +232,7 @@ public:
 
 	// Returns the widgets desired size including the margin
 	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
-	// Returns the input rectangle inset by the border and padding
+	// Returns the input rectangle inset by the padding
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
 
 	// Create new widget from string

@@ -160,9 +160,7 @@ struct FStyle
 	FHashKey m_TextColor;
 	// The empty space around a widget
 	FCanvasMargin m_Margin;
-	// The space between the widget bounds and padding
-	FCanvasMargin m_Border;
-	// The inner space between the border and content
+	// Inner space between the widget bounds and content
 	FCanvasMargin m_Padding;
 	// Vertical alignment
 	FRectVerticalAlign m_VerticalAlignment;
