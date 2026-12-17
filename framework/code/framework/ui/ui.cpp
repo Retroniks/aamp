@@ -127,16 +127,6 @@ void FUserInterface::RequestCursor(FSystemCursor Cursor)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetDisplayScaleOverride
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::SetDisplayScaleOverride(float32 Scale)
-{
-	const bool bOverride = Scale > 0.0f;
-	UpdateDisplayScale(bOverride ? GetIntegerDisplayScale(Scale) : m_DisplayScale, bOverride);
-}
-
-// ----------------------------------------------------------------
 // Function:	ReloadStyleSheet
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -155,6 +145,16 @@ bool FUserInterface::ReloadStyleSheet()
 	RepaintAll();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDisplayScaleOverride
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetDisplayScaleOverride(float32 Scale)
+{
+	const bool bOverride = Scale > 0.0f;
+	UpdateDisplayScale(bOverride ? GetIntegerDisplayScale(Scale) : m_DisplayScale, bOverride);
 }
 
 // ----------------------------------------------------------------

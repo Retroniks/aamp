@@ -71,12 +71,15 @@ public:
 
 	// Request OS mouse cursor for this frame
 	void RequestCursor(FSystemCursor Cursor);
+	// Reload stylesheet for the current display scale and rearrange and repaint everything
+	bool ReloadStyleSheet();
+
 	// Override window display scale rounded to the nearest integer
 	void SetDisplayScaleOverride(float32 Scale);
 	// Convert a logical distance to pixels at the current display scale
 	int ScaleToDisplay(int Value) const { return Value * m_DisplayScale; }
-	// Reload stylesheet for the current display scale and rearrange and repaint everything
-	bool ReloadStyleSheet();
+	// Convert pixels at the current display scale to a logical distance
+	int ScaleFromDisplay(int Value) const { return Value / m_DisplayScale; }
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
