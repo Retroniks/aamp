@@ -56,6 +56,7 @@ end
 -- -----------------------------------------------------------------
 function SettingsUtil.EnableRtti(settings)
 	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
+		settings.cc.defines:Remove("_HAS_STATIC_RTTI=0")
 		settings.cc.flags:Remove("/GR-")
 		settings.cc.flags:Add("/GR")
 	else
