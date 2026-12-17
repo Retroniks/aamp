@@ -43,7 +43,8 @@ void FMixerDSP_SpectrumAnalyzer::Reset(const FAudioMixInfo& Context)
 	// Per-sample exponential decay to 6% of the delta in the given time, as FEnvelope::Initialize
 	m_AttackDecay  = FMath::Pow(0.06f, 1.0f / (m_Parameters.m_AttackTime  * float32(Context.m_SampleRate)));
 	m_ReleaseDecay = FMath::Pow(0.06f, 1.0f / (m_Parameters.m_ReleaseTime * float32(Context.m_SampleRate)));
-	m_nLastComputeWriteCount = 0;
+	m_LastComputeWriteCount = 0;
+	m_RestartWriteCount = 0;
 
 	// Hann window: w(n) = 0.5 * (1 - cos(2*pi*n / (N-1)))
 	m_Window.SetNum(FFTSize);
@@ -146,6 +147,18 @@ void FMixerDSP_SpectrumAnalyzer::Process(const FAudioMixInfo& Context)
 }
 
 // ----------------------------------------------------------------
+// Function:	Restart
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_SpectrumAnalyzer::Restart()
+{
+	m_RestartWriteCount = m_SampleBuffer.GetWriteCount();
+	m_LastComputeWriteCount = m_RestartWriteCount;
+	m_Bars.SetMemoryZero();
+	m_BarState.SetMemoryZero();
+}
+
+// ----------------------------------------------------------------
 // Function:	Compute
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -154,14 +167,18 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 	const int FFTSize = m_Parameters.m_FFTSize;
 	const int nBars = m_Parameters.m_nBars;
 
+	// Wait for a full window of samples after a restart
+	if (m_SampleBuffer.GetWriteCount() - m_RestartWriteCount < uint(FFTSize))
+		return;
+
 	// Read the last FFTSize mono samples into the first half of the FFT buffer
 	if (!m_SampleBuffer.ReadLast(m_FFTBuffer.GetPtr(), uint(FFTSize)))
 		return;
 
 	// Collapse the envelope steps of the elapsed samples into one multiply for correct timing at any call rate
 	const uint WriteCount = m_SampleBuffer.GetWriteCount();
-	const uint nElapsed = WriteCount - m_nLastComputeWriteCount;
-	m_nLastComputeWriteCount = WriteCount;
+	const uint nElapsed = WriteCount - m_LastComputeWriteCount;
+	m_LastComputeWriteCount = WriteCount;
 
 	const float32 AttackDecayN = FMath::Pow(m_AttackDecay, float32(nElapsed));
 	const float32 ReleaseDecayN = FMath::Pow(m_ReleaseDecay, float32(nElapsed));

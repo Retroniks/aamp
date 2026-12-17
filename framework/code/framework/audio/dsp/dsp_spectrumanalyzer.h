@@ -47,6 +47,8 @@ public:
 	// Downmix the buffer to mono and accumulate the samples (audio thread only)
 	virtual void Process(const FAudioMixInfo&) override final;
 
+	// Clear bars and discard captured samples
+	void Restart();
 	// Compute FFT and update bar magnitudes
 	void Compute();
 
@@ -92,7 +94,9 @@ private:
 	// Per-sample exponential decay coefficient for bar release smoothing
 	float32 m_ReleaseDecay = 0.0f;
 	// Write count snapshot from the last Compute() call, used to measure elapsed audio samples
-	uint m_nLastComputeWriteCount = 0;
+	uint m_LastComputeWriteCount = 0;
+	// Write count snapshot from the last Restart() call, older samples are not used
+	uint m_RestartWriteCount = 0;
 	// Cached sample rate (set in Reset)
 	uint32 m_SampleRate = 0;
 };
