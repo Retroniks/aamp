@@ -484,8 +484,6 @@ void AModulePlayerGuiApp::ApplyPreferences()
 	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("bS3M_ConvertToIT");
 	const auto nDirectoryLevels = m_Preferences.ReturnPropertyValue<int>("DirectoryLevels", 1);
 
-	CreateEffectChain();
-
 	// Apply settings
 	ApplyVolume();
 	ApplyInterpolation();
@@ -1229,6 +1227,8 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 		m_AudioDriver.Reset();
 		return false;
 	}
+
+	CreateEffectChain();
 
 	// Remember what is applied, after the driver exists
 	m_iLastAudioDriver = iAudioDriver;

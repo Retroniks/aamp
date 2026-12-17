@@ -180,8 +180,14 @@ void APatternView::SetVisualization(AVisualization Visualization)
 {
 	m_Visualization = Visualization;
 
-	if (m_pSpectrumAnalyzer)
-		m_pSpectrumAnalyzer->SetEnabled(IsSpectrumActive());
+	if (m_pSpectrumAnalyzer != nullptr)
+	{
+		const bool bSpectrumActive = IsSpectrumActive();
+		if (bSpectrumActive && !m_pSpectrumAnalyzer->IsEnabled())
+			m_pSpectrumAnalyzer->Restart();
+
+		m_pSpectrumAnalyzer->SetEnabled(bSpectrumActive);
+	}
 }
 
 // ----------------------------------------------------------------
