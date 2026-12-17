@@ -497,9 +497,7 @@
 	// Menus
 	"Menu.Background":
 	{
-		"Bitmap": "styles/digitrakker/textures/menu_background.png",
-		"BitmapBorder": int "1",
-		"Type": "slice"
+		join: "Button.Up"
 	},
 	"Menu.Selection":
 	{
