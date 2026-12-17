@@ -97,6 +97,24 @@ static int FUnitTest_UIScaling()
 		Split->GetArranged().ArrangeRoot(&Loader.m_Sheet, nullptr, Split, FCanvasRect(0, 0, 10, 10));
 		if (Split->GetChild(0)->GetArranged().GetRect().GetDimensions()[Axis] != 5)
 			return __LINE__;
+
+		// Saved size overrides the percentage and is not limited by a smaller window
+		Properties.SetPropertyValue("SplitSize", 250);
+		Split->RemoveAllChildren();
+		if (!Split->Setup(Properties))
+			return __LINE__;
+		for (int Extent : { 2000, 600, 2000 })
+		{
+			Split->GetArranged().Rearrange();
+			Split->GetArranged().ArrangeRoot(&Loader.m_Sheet, nullptr, Split, FCanvasRect(0, 0, Extent, Extent));
+			if (Split->GetChild(0)->GetArranged().GetRect().GetDimensions()[Axis] != FMin(500, Extent / 2))
+				return __LINE__;
+
+			FPropertyMapStringKey Settings;
+			Split->SaveUserSettings(Settings);
+			if (Settings.ReturnPropertyValue<int>("SplitSize", -1) != 250)
+				return __LINE__;
+		}
 	}
 
 	return 0;

@@ -29,7 +29,7 @@ public:
 	virtual void Construct() override;
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
-	// Saves dragged divider position as a percentage for persistence
+	// Save divider position as a distance without display scale
 	virtual void SaveUserSettings(FPropertyMapStringKey& rSettings) const override;
 
 protected:
@@ -72,10 +72,11 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second", nullptr };
+	const int SplitSize = Properties.ReturnPropertyValue<int>("SplitSize", -1);
 
 	m_SplitPosition = Properties.ParseEnum("SplitPosition", ppSplitPositionTable, SPLIT_FIXED);
 	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<float32>("SplitPercent", 50.0f), 0.0f, 100.0f);
-	m_DividerPosition = -1;
+	m_DividerPosition = SplitSize >= 0 ? GetUserInterface()->ScaleToDisplay(SplitSize) : -1;
 	m_MinSplitSize = Properties.ReturnPropertyValue<int>("MinSplitSize", -1);
 	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MinSplitPercent", -1);
 	m_MaxSplitSize = Properties.ReturnPropertyValue<int>("MaxSplitSize", -1);
@@ -103,14 +104,8 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 {
-	if (m_bResizable)
-	{
-		const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(GetUserInterface()->GetStyleSheet());
-		const int Extent = m_Divider->GetAxisExtent(LayoutRect);
-		const float32 Percentage = Extent > 0 && m_DividerPosition >= 0 ? m_DividerPosition * 100.0f / Extent : m_FixedPercent;
-		rSettings.SetPropertyValue("SplitPercent", Percentage);
-		rSettings.SetPropertyValue("SplitPosition", FString("fixed"));
-	}
+	if (m_bResizable && m_DividerPosition >= 0)
+		rSettings.SetPropertyValue("SplitSize", GetUserInterface()->ScaleFromDisplay(m_DividerPosition));
 }
 
 // ----------------------------------------------------------------
