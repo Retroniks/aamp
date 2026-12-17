@@ -15,9 +15,6 @@
 
 #define GLSL_VERSION 450
 
-#define F_TO_STRING2(x) #x
-#define F_TO_STRING(x) F_TO_STRING2(x)
-
 static constexpr const char* SHADER_STAGE_HEADERS[F_GPU_MAX_SHADER_STAGES] = {
 	"#define STAGE_VERTEX\n"
 	"#define F_OPENGL_STORAGE_RO_OFFSET 0\n",
