@@ -18,8 +18,8 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 
 ### Formats and Playback
 
-- Support for 12 tracker formats (see [full list](#supported-formats))
-- Support for WAV, MP3 and FLAC audio files
+- Support for 12 tracker formats with custom replayers (see [full list](#supported-formats))
+- Support for WAV, MP3 and FLAC audio files through miniaudio
 - Support for subsongs common in video game modules
 - Direct playback from ZIP archives
 - Command-line version for playback and rendering
@@ -42,7 +42,7 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 
 ### Code Quality
 
-- No C++ warnings with /W4 and -Wall
+- No C++ warnings with /W4 in Visual Studio and -Wall in Clang and GCC
 - No static analyzer warnings in Visual Studio
 - No Clang address, thread and undefined behavior sanitizer errors
 
@@ -96,7 +96,7 @@ The source repository is a Mercurial multi-repository (previously Subversion). T
 
 ## History
 
-I started this project around 2000 - 2001 as a MOD player for DOS using Borland C++. After rewriting it for Windows I also started adding XM, S3M and MTM support. I spent countless hours building test modules in DOS trackers trying to understand the replayer logic.
+I started this project around 2000 - 2001 as a MOD player for DOS using Borland C++. After rewriting it for Windows using MSVC 5 or 6, I began adding XM, S3M and MTM support. I spent countless hours building test modules in DOS trackers trying to understand the replayer logic.
 
 Version 1 was a text-based CLI application and version 2 introduced a custom graphical user interface using OpenGL. Version 3 is the first public release and while visually similar to version 2, it adds a Vulkan renderer, accurate support for IT and less common DOS tracker formats plus many other improvements.
 
