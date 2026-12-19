@@ -156,3 +156,7 @@ This software is based in part on the work of the FreeType Team.
 ### macOS bundle metadata
 
 After assembling an existing Universal 2 `AAMP.app` and signing its nested binaries, run `script/macos-bundle-metadata.sh /path/to/AAMP.app` before creating the release ZIP. This installs the original AAMP icon, sets the 3.0.0 bundle version and refreshes the ad-hoc bundle signature without rebuilding the executable.
+
+### macOS build
+
+See [macOS build notes](docs/macos-build.md).
