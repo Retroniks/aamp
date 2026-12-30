@@ -1,3 +1,12 @@
+<!-- retroniks-upstream-integration -->
+## macOS port integrated upstream
+
+The original Retroniks macOS port was integrated into official AAMP 3.1.0 on December 26, 2026. Official macOS releases support Intel and Apple Silicon (macOS 13 or later) and are maintained by Marcus Buretorp.
+
+**For current downloads, use the [official AAMP releases](https://github.com/mburetorp/aamp/releases).**
+
+This fork and its original 3.0.0 Universal release are retained as historical references. See [upstream pull request #1](https://github.com/mburetorp/aamp/pull/1).
+
 # aamp
 
 aamp (An Accurate Module Player) is a portable module player built around custom accurate replayers and a custom high-framerate user interface. With a strong focus on correctness in every aspect, it aims to bring the best possible experience for playing your favorite tunes. It primarily supports classic PC tracker formats, as well as Amiga MOD files in various flavors.
